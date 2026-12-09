@@ -1,9 +1,9 @@
-const ytdl = require('ytdl-core');
 const ytSearch = require('yt-search');
+const { downloadVideo, isPlatformUrl } = require('../../lib/ytDlp');
 
 module.exports = {
   name: 'ytmp4', aliases: ['video', 'ytvideo'], category: 'downloader',
-  desc: 'Download YouTube video as MP4', usage: '.ytmp4 [URL or title]',
+  desc: 'Download a public YouTube video with yt-dlp', usage: '.ytmp4 [URL or title]',
   public: true,
   async execute({ sock, msg, from, args }) {
     const query = args.join(' ');
@@ -11,28 +11,22 @@ module.exports = {
 
     await sock.sendMessage(from, { text: '🔍 Finding video...' }, { quoted: msg });
     try {
-      let url = ytdl.validateURL(query) ? query : (await ytSearch(query)).videos[0]?.url;
+      let url = isPlatformUrl(query, ['youtube.com', 'youtu.be']) ? query : null;
+      let title = '';
+      if (!url) {
+        const result = await ytSearch(query);
+        url = result.videos[0]?.url;
+        title = result.videos[0]?.title || '';
+      }
       if (!url) return sock.sendMessage(from, { text: '❌ Video not found.' }, { quoted: msg });
 
-      const info     = await ytdl.getInfo(url);
-      const title    = info.videoDetails.title;
-      const duration = parseInt(info.videoDetails.lengthSeconds);
-      if (duration > 300) return sock.sendMessage(from, { text: '⏱️ Video too long (max 5 min for video).' }, { quoted: msg });
-
-      await sock.sendMessage(from, { text: `⬇️ Downloading: *${title}*` }, { quoted: msg });
-
-      const chunks = [];
-      await new Promise((res, rej) => {
-        const s = ytdl(url, { filter: 'videoandaudio', quality: 'lowest' });
-        s.on('data', c => chunks.push(c));
-        s.on('end', res);
-        s.on('error', rej);
-      });
+      await sock.sendMessage(from, { text: `⬇️ Downloading${title ? `: *${title}*` : ''}...` }, { quoted: msg });
+      const { buffer, mimetype } = await downloadVideo(url);
 
       return sock.sendMessage(from, {
-        video:   Buffer.concat(chunks),
-        caption: `🎬 ${title}`,
-        mimetype: 'video/mp4',
+        video: buffer,
+        caption: `🎬 ${title || 'Downloaded via yt-dlp'}`,
+        mimetype,
       }, { quoted: msg });
     } catch (err) {
       return sock.sendMessage(from, { text: `❌ Failed: ${err.message}` }, { quoted: msg });

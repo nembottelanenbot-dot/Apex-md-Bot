@@ -38,7 +38,7 @@ Use whatever fits your needs. APEX-MD is built to be complete out of the box wit
 
 | Area | What was added |
 |------|----------------|
-| 🎭 **Anime Reactions** | 26 types: hug, kiss, slap, pat, bite, cry, bonk, wave, dance, poke, cuddle, blush, wink, laugh, stare, punch, lick, nom, yeet, nuzzle, smug, pout, shrug, facepalm, highfive, confused — all as GIFs via Tenor |
+| 🎭 **Anime Reactions** | 26 types: hug, kiss, slap, pat, bite, cry, bonk, wave, dance, poke, cuddle, blush, wink, laugh, stare, punch, lick, nom, yeet, nuzzle, smug, pout, shrug, facepalm, highfive, confused — all as GIFs via GIPHY |
 | 🎨 **Bot Themes** | 12 personalities: apex, naruto, gojo, itachi, zerotwo, nezuko, goku, batman, friday, ayanokoji, luffy, makima |
 | 🧩 **Live Plugin Store** | `.install [url]` — load new commands without restarting |
 | 🛡️ **Protection Suite** | Anti-Call, Anti-Fake, Anti-Demote, Anti-ViewOnce, Anti-@Everyone |
@@ -59,7 +59,7 @@ All 200+ commands. Every category gets equal space.
 ---
 
 ### 🎭 Anime Reactions
-*All 26 send an animated GIF via Tenor API. Use with @mention or solo.*
+*All 26 send an animated GIF via GIPHY API. Use with @mention or solo.*
 
 | Command | Action |
 |---------|--------|
@@ -367,6 +367,7 @@ apex-md/
 
 ### Prerequisites
 - Node.js 18+
+- yt-dlp installed and available on `PATH` for video downloads
 - At least one AI API key (OpenAI, Claude, or Gemini — pick one)
 - MongoDB optional (bot works without it)
 
@@ -377,6 +378,8 @@ git clone https://github.com/mr-ntando-dev/apex-md.git
 cd apex-md
 npm install
 ```
+
+Install yt-dlp for your platform, for example with `python -m pip install -U yt-dlp`, and set `YTDLP_PATH` in `.env` if the executable is not on `PATH`.
 
 ### 2. Configure
 
@@ -399,8 +402,10 @@ GEMINI_API_KEY=AIza...           # aistudio.google.com (free)
 
 For anime reactions (free):
 ```env
-TENOR_API_KEY=...                # tenor.com/developer
+GIPHY_API_KEY=...                # developers.giphy.com (beta: 100 API calls/hour)
 ```
+
+For MongoDB Atlas, copy the connection string from **Connect → Drivers** into `MONGODB_URI` in your local `.env`. Add your server's IP address under **Network Access** and ensure the database user has access to the target database. Keep `.env` private; do not commit real credentials.
 
 ### 3. Start
 

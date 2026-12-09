@@ -107,7 +107,11 @@ async function startBot() {
     const groupData = await db.getGroup(id);
 
     for (const jid of participants) {
-      const name = jid.split('@')[0];
+    // Replace line 110 with this:
+const jidStr = typeof jid === 'string' ? jid : (jid?.id || '');
+if (!jidStr) return; // Skip if no valid JID is present
+const name = jidStr.split('@')[0];
+
       const meta = await sock.groupMetadata(id).catch(() => null);
 
       if (action === 'add' && groupData.welcome) {

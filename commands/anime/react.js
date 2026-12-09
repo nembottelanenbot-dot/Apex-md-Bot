@@ -1,4 +1,4 @@
-// ── Anime Reactions (26 types via Tenor API) ──────────────────
+// ── Anime Reactions (26 types via GIPHY API) ──────────────────
 const config = require('../../config');
 
 const REACTIONS = {
@@ -31,17 +31,20 @@ const REACTIONS = {
 };
 
 async function fetchGif(query) {
-  if (!config.TENOR_API_KEY) return null;
+  if (!config.GIPHY_API_KEY) return null;
   const fetch = require('node-fetch');
-  try {
-    const url = `https://tenor.googleapis.com/v2/search?q=${encodeURIComponent(query)}&key=${config.TENOR_API_KEY}&limit=20&media_filter=gif`;
-    const res  = await fetch(url);
-    const data = await res.json();
-    const results = data?.results;
-    if (!results?.length) return null;
-    const pick = results[Math.floor(Math.random() * results.length)];
-    return pick?.media_formats?.gif?.url || pick?.media_formats?.tinygif?.url || null;
-  } catch (_) { return null; }
+  const url = new URL('https://api.giphy.com/v1/gifs/search');
+  url.searchParams.set('api_key', config.GIPHY_API_KEY);
+  url.searchParams.set('q', query);
+  url.searchParams.set('limit', '20');
+  url.searchParams.set('rating', 'pg-13');
+  const res = await fetch(url.toString());
+  if (!res.ok) throw new Error(`GIPHY API returned HTTP ${res.status}`);
+  const data = await res.json();
+  const results = data?.data;
+  if (!results?.length) return null;
+  const pick = results[Math.floor(Math.random() * results.length)];
+  return pick?.images?.original?.url || pick?.images?.fixed_height?.url || null;
 }
 
 // Generate a module for each reaction type
@@ -65,21 +68,30 @@ module.exports = names.map(name => {
         ? `${r.emoji} *${senderName}* ${r.text} *${target}*`
         : `${r.emoji} *${senderName}* ${r.text}`;
 
-      const gifUrl = await fetchGif(r.query);
+      let gifUrl;
+      try {
+        gifUrl = await fetchGif(r.query);
+      } catch {
+        return sock.sendMessage(from, {
+          text: `${caption}\n\n_(GIPHY lookup failed. Check GIPHY_API_KEY and the network connection.)_`,
+          mentions: mentions || [],
+        }, { quoted: msg });
+      }
+
       if (gifUrl) {
         const fetch = require('node-fetch');
         const buf = await (await fetch(gifUrl)).buffer();
         await sock.sendMessage(from, {
           video:    buf,
           mimetype: 'image/gif',
-          caption,
+          caption: `${caption}\n\nPowered by GIPHY`,
           gifPlayback: true,
           mentions: mentions || [],
         }, { quoted: msg });
       } else {
-        // Fallback: text only if no Tenor key
+        const keyHint = config.GIPHY_API_KEY ? '' : '\n\n_(Set GIPHY_API_KEY in .env to enable GIFs.)_';
         await sock.sendMessage(from, {
-          text: `${caption}\n\n_(Add TENOR_API_KEY to .env for GIFs)_`,
+          text: `${caption}${keyHint}`,
           mentions: mentions || [],
         }, { quoted: msg });
       }

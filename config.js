@@ -22,18 +22,20 @@ module.exports = {
   AUTO_TYPING:   process.env.AUTO_TYPING   !== 'false',
   AUTO_RECORDING: false,
 
-  // ── AI / LLM — Triple Engine (2026 Supreme) ───────────────
+  // ── AI / LLM — Multi-engine ────────────────────────────────
   OPENAI_API_KEY:    process.env.OPENAI_API_KEY    || '',
   CLAUDE_API_KEY:    process.env.CLAUDE_API_KEY    || '',   // Anthropic Claude 3.5 Sonnet
-  GEMINI_API_KEY:    process.env.GEMINI_API_KEY    || '',   // Google Gemini 2.0 Flash
+  GEMINI_API_KEY:    process.env.GEMINI_API_KEY    || '',   // Google Gemini
+  XAI_API_KEY:       process.env.XAI_API_KEY       || '',   // xAI Grok
   ELEVENLABS_API_KEY: process.env.ELEVENLABS_API_KEY || '', // AI Voice (ElevenLabs)
   STABILITY_API_KEY:  process.env.STABILITY_API_KEY  || '', // Stability AI (Stable Diffusion XL)
   PERPLEXITY_API_KEY: process.env.PERPLEXITY_API_KEY || '', // Perplexity AI (live web search)
 
-  // AI routing strategy: 'openai' | 'claude' | 'gemini' | 'auto' (tries best available)
+  // AI routing strategy: 'openai' | 'claude' | 'gemini' | 'grok' | 'auto'
   AI_MODEL:          process.env.AI_MODEL          || 'gpt-4o',
   AI_CLAUDE_MODEL:   'claude-3-5-sonnet-20241022',
-  AI_GEMINI_MODEL:   'gemini-2.0-flash-exp',
+  AI_GEMINI_MODEL:   process.env.AI_GEMINI_MODEL   || 'gemini-4-neon',
+  AI_GROK_MODEL:     process.env.AI_GROK_MODEL     || 'grok-4.7',
   AI_ROUTER:         process.env.AI_ROUTER         || 'auto',
   AI_ENABLED:        process.env.AI_ENABLED        !== 'false',
   AI_CONTEXT_LIMIT:  30,  // messages to retain per session (bumped from 20)
@@ -54,6 +56,7 @@ module.exports = {
   ANTI_DELETE:      true,      // restore deleted messages in log
 
   // ── Media ─────────────────────────────────────────────────
+  YTDLP_PATH:       process.env.YTDLP_PATH       || 'yt-dlp',
   MAX_DOWNLOAD_SIZE_MB: 200,
   SUPPORTED_VIDEO:  ['mp4', 'mkv', 'avi', 'mov'],
   SUPPORTED_AUDIO:  ['mp3', 'm4a', 'ogg', 'wav', 'flac'],
@@ -95,7 +98,7 @@ module.exports = {
 
 
   // ── New 2026 Supreme keys ─────────────────────────────────
-  TENOR_API_KEY:     process.env.TENOR_API_KEY     || '',   // Anime GIFs — get free at tenor.com/developer
+  GIPHY_API_KEY:     process.env.GIPHY_API_KEY     || '',   // Anime GIFs — get a free beta key at developers.giphy.com
   AUDD_API_KEY:      process.env.AUDD_API_KEY      || '',   // Shazam/song recognition — audd.io
   URLSCAN_API_KEY:   process.env.URLSCAN_API_KEY   || '',   // URL malware scan — urlscan.io
 

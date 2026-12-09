@@ -1,5 +1,6 @@
 const fetch = require('node-fetch');
 const cheerio = require('cheerio');
+const { downloadVideo, isPlatformUrl } = require('../../lib/ytDlp');
 module.exports = {
   name: 'pinterest', aliases: ['pin', 'pinimg'], category: 'downloader',
   desc: 'Download Pinterest image or video', usage: '.pinterest [url or search term]', public: true,
@@ -9,21 +10,24 @@ module.exports = {
     await sock.sendMessage(from, { text: '📌 Fetching from Pinterest...' }, { quoted: msg });
     try {
       // If it's a URL, scrape the media directly
-      if (input.startsWith('http') && input.includes('pinterest')) {
+      if (isPlatformUrl(input, ['pinterest.com', 'pin.it'])) {
+        let videoError;
+        try {
+          const { buffer, mimetype } = await downloadVideo(input);
+          return sock.sendMessage(from, { video: buffer, mimetype, caption: '📌 Pinterest Video' }, { quoted: msg });
+        } catch (err) {
+          videoError = err;
+        }
+
         const res  = await fetch(input, { headers: { 'User-Agent': 'Mozilla/5.0' } });
         const html = await res.text();
         const $    = cheerio.load(html);
-        const img  = $('meta[property="og:image"]').attr('content');
-        const vid  = $('meta[property="og:video"]').attr('content');
-        if (vid) {
-          const buf = await (await fetch(vid)).buffer();
-          return sock.sendMessage(from, { video: buf, caption: '📌 Pinterest Video' }, { quoted: msg });
-        }
+        const img = $('meta[property="og:image"]').attr('content');
         if (img) {
           const buf = await (await fetch(img)).buffer();
           return sock.sendMessage(from, { image: buf, caption: '📌 Pinterest Image' }, { quoted: msg });
         }
-        return sock.sendMessage(from, { text: '⚠️ Could not extract media from that Pinterest URL.' }, { quoted: msg });
+        return sock.sendMessage(from, { text: `❌ Pinterest video download failed: ${videoError.message}` }, { quoted: msg });
       }
       // Search Pinterest via scraping
       const searchUrl = `https://www.pinterest.com/search/pins/?q=${encodeURIComponent(input)}`;
