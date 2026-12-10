@@ -21,7 +21,9 @@ const qrcode     = require('qrcode-terminal');
 const config     = require('./config');
 const logger     = require('./lib/logger');
 const db         = require('./lib/database');
-const { handleMessage, loadCommands } = require('./lib/handler');
+const handlerModule = require('./lib/handler');
+const { handleMessage, loadCommands } = handlerModule;
+const { loadPersistedPlugins } = require('./lib/pluginLoader');
 
 // ── Splash screen ────────────────────────────────────────────
 console.log(`
@@ -29,13 +31,16 @@ console.log(`
 ║       ⚡  APEX-MD  WhatsApp Bot  ⚡       ║
 ║         v${config.BOT_VERSION}  |  2026 Edition          ║
 ║   The most advanced MD bot ever built    ║
-╚══════════════════════════════════════════╝
+╚═══════════��══════════════════════════════╝
 `);
 
 // ── Bootstrap ────────────────────────────────────────────────
 async function startBot() {
   // Load command modules
   loadCommands();
+
+  // Load runtime-installed plugins
+  await loadPersistedPlugins(handlerModule);
 
   // Connect to DB
   await db.connect();
@@ -91,7 +96,7 @@ async function startBot() {
     if (connection === 'open') {
       logger.info(`[Connection] ✅ APEX-MD is online! Logged in as ${sock.user?.id}`);
       await sock.sendMessage(config.OWNER_NUMBER + '@s.whatsapp.net', {
-        text: `⚡ *APEX-MD Online!*\nVersion: ${config.BOT_VERSION}\nPrefix: ${config.BOT_PREFIX}\nMode: ${config.PUBLIC_MODE ? 'Public' : 'Private'}\n\nType ${config.BOT_PREFIX}help to see commands.`,
+        text: `⚡ *APEX-MD Online!*\nVersion: ${config.BOT_VERSION}\nPrefix: ${config.BOT_PREFIX}\nMode: ${config.PUBLIC_MODE ? 'Public' : 'Private'}\n\nType ${config.BOT_PREFIX}help to see commands!`
       }).catch(() => {});
     }
   });
@@ -107,10 +112,9 @@ async function startBot() {
     const groupData = await db.getGroup(id);
 
     for (const jid of participants) {
-    // Replace line 110 with this:
-const jidStr = typeof jid === 'string' ? jid : (jid?.id || '');
-if (!jidStr) return; // Skip if no valid JID is present
-const name = jidStr.split('@')[0];
+      const jidStr = typeof jid === 'string' ? jid : (jid?.id || '');
+      if (!jidStr) return;
+      const name = jidStr.split('@')[0];
 
       const meta = await sock.groupMetadata(id).catch(() => null);
 
@@ -118,7 +122,7 @@ const name = jidStr.split('@')[0];
         const welcome = (groupData.welcomeMsg || `Welcome to {group}, @{user}! 👋`)
           .replace('{group}', meta?.subject || 'the group')
           .replace('{user}', name);
-        await sock.sendMessage(id, { text: welcome, mentions: [jid] });
+        await sock.sendMessage(id, { text: welcome, mentions: [jid] }, { quoted: undefined });
       }
 
       if (action === 'remove' && groupData.goodbye) {
@@ -166,7 +170,6 @@ const name = jidStr.split('@')[0];
   // ── Anti-delete: restore deleted messages ─────────────────
   sock.ev.on('messages.delete', async (item) => {
     if (!config.ANTI_DELETE) return;
-    // Log to owner — implementation depends on caching sent messages
     logger.info('[AntiDelete] A message was deleted.');
   });
 

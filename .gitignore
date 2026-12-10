@@ -9,3 +9,6 @@ node_modules
 # WhatsApp session credentials
 /session/
 /session-backup/
+
+# Runtime-installed plugins
+/plugins/
