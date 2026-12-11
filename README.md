@@ -367,7 +367,7 @@ apex-md/
 
 ### Prerequisites
 - Node.js 18+
-- yt-dlp installed and available on `PATH` for video downloads
+- Video downloads use the bundled yt-dlp package installed by `npm install`
 - At least one AI API key (OpenAI, Claude, or Gemini — pick one)
 - MongoDB optional (bot works without it)
 
@@ -379,7 +379,7 @@ cd apex-md
 npm install
 ```
 
-Install yt-dlp for your platform, for example with `python -m pip install -U yt-dlp`, and set `YTDLP_PATH` in `.env` if the executable is not on `PATH`.
+Set `YTDLP_PATH` in `.env` only if you want to use a system-installed yt-dlp executable instead of the bundled one.
 
 ### 2. Configure
 

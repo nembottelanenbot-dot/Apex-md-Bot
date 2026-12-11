@@ -56,7 +56,7 @@ module.exports = {
   ANTI_DELETE:      true,      // restore deleted messages in log
 
   // ── Media ─────────────────────────────────────────────────
-  YTDLP_PATH:       process.env.YTDLP_PATH       || 'yt-dlp',
+  YTDLP_PATH:       process.env.YTDLP_PATH       || '',
   MAX_DOWNLOAD_SIZE_MB: 200,
   SUPPORTED_VIDEO:  ['mp4', 'mkv', 'avi', 'mov'],
   SUPPORTED_AUDIO:  ['mp3', 'm4a', 'ogg', 'wav', 'flac'],
