@@ -379,7 +379,7 @@ cd apex-md
 npm install
 ```
 
-Set `YTDLP_PATH` in `.env` only if you want to use a system-installed yt-dlp executable instead of the bundled one.
+Set `YTDLP_PATH` in `.env` only if you want to use a system-installed yt-dlp executable instead of the bundled one. If YouTube asks yt-dlp to sign in, set `YTDLP_COOKIES` to a Netscape-format cookies file available on the server. Keep that file private: do not commit it or share it, and use your hosting provider's secure file/secret storage.
 
 ### 2. Configure
 

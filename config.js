@@ -57,6 +57,7 @@ module.exports = {
 
   // ── Media ─────────────────────────────────────────────────
   YTDLP_PATH:       process.env.YTDLP_PATH       || '',
+  YTDLP_COOKIES:    process.env.YTDLP_COOKIES    || '',
   MAX_DOWNLOAD_SIZE_MB: 200,
   SUPPORTED_VIDEO:  ['mp4', 'mkv', 'avi', 'mov'],
   SUPPORTED_AUDIO:  ['mp3', 'm4a', 'ogg', 'wav', 'flac'],
