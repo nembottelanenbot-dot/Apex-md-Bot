@@ -1,4 +1,4 @@
-const { downloadVideo, isPlatformUrl } = require('../../lib/ytDlp');
+const { downloadVideo, isPlatformUrl, resolveTikTokShortUrl } = require('../../lib/ytDlp');
 
 module.exports = {
   name: 'tiktok', aliases: ['tt', 'tik'], category: 'downloader',
@@ -11,7 +11,7 @@ module.exports = {
     }
     await sock.sendMessage(from, { text: '⬇️ Downloading TikTok video...' }, { quoted: msg });
     try {
-      const { buffer, mimetype } = await downloadVideo(url);
+      const { buffer, mimetype } = await downloadVideo(await resolveTikTokShortUrl(url));
       return sock.sendMessage(from, {
         video: buffer,
         mimetype,
